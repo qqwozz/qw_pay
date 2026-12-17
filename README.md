@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source height="125" media="(prefers-color-scheme: dark)" srcset="web/logo-dark.svg">
-  <img height="125" alt="QW Pay" src="web/logo.svg">
-</picture>
+<img width="112" height="112" alt="Логотип QW Pay" src="web/qw-pay-logo.png">
 
 <br/>
 
