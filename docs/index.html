@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="description" content="QW Pay — микросервисная система внутренних переводов. Счета в RUB, USD и EUR, REST API и антифрод.">
+  <title>QW Pay — платформа внутренних переводов</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --line: #2a344b;
+      --text: #f0f3ff;
+      --muted: #a7b3cd;
+      --accent: #b4b1ff;
+      --green: #81e5ab;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--text); background: var(--bg); font: 16px/1.6 Inter, "Segoe UI", system-ui, sans-serif; }
+    h1, h2, h3, p, dl, dd, figure { margin: 0; }
+    a { color: inherit; }
+    button { font: inherit; }
+    code { font-family: var(--mono); overflow-wrap: anywhere; }
+    [id] { scroll-margin-top: 20px; }
+    :focus-visible { outline: 2px solid #c0bdff; outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .spread { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .header { border-bottom: 1px solid var(--line); background: #0d1120; }
+    .header .wrap { min-height: 67px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      aspect-ratio: 1;
+      border-radius: 9px;
+      color: white;
+      background: linear-gradient(135deg, #4f46e5, #853fea);
+      font: 700 .72rem var(--mono);
+    }
+    nav { display: flex; align-items: center; gap: 22px; font-size: .86rem; font-weight: 600; }
+    nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+    nav a:hover, footer a:hover { color: var(--accent); }
+    nav .repo { color: var(--text); }
+    .hero {
+      background:
+        radial-gradient(ellipse at 75% 46%, #41317c66, transparent 63%),
+        radial-gradient(ellipse at 98% 0%, #23387c4d, transparent 54%);
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 72px);
+      padding-block: 74px 64px;
+    }
+    .overline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font: 600 .73rem/1.4 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .overline::before { content: ""; width: 21px; height: 1px; background: currentColor; }
+    h1 {
+      margin-block: 19px;
+      font-size: clamp(2.55rem, 5.35vw, 4.65rem);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+    }
+    h1 span { display: block; color: var(--accent); }
+    .intro { max-width: 430px; color: var(--muted); font-size: 1.06rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 8px 14px;
+      border: 1px solid #3c4768;
+      border-radius: 10px;
+      background: #161e34;
+      font-size: .9rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .button:hover { background: #222d4b; }
+    .primary { color: white; border-color: #9c87ff; background: linear-gradient(135deg, #5147db, #783bd3); box-shadow: 0 7px 22px #4238cb45; }
+    .primary:hover { background: #6554e3; }
+    .preview {
+      min-width: 0;
+      padding: 1px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #8376e9a6, #344167 55%, #5054a0);
+      box-shadow: 0 25px 55px #060813aa;
+    }
+    .preview-panel { overflow: hidden; border-radius: 19px; background: var(--surface); }
+    .preview-head { padding: 13px 17px; border-bottom: 1px solid var(--line); font-size: .89rem; font-weight: 700; }
+    .preview-head span { color: var(--accent); font: .70rem var(--mono); }
+    .preview-body { padding: 16px; }
+    .balance {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 17px;
+      border: 1px solid #8776ed;
+      border-radius: 13px;
+      background: linear-gradient(120deg, #3c368e, #302a70 55%, #443482);
+    }
+    .balance::before {
+      position: absolute;
+      z-index: -1;
+      inset: -85px -32px auto auto;
+      width: 260px;
+      aspect-ratio: 1;
+      border: 1px solid #e6deff45;
+      border-radius: 50%;
+      box-shadow: 0 0 0 21px #e6deff13, 0 0 0 42px #e6deff12;
+      content: "";
+    }
+    .balance-label { color: #e7e1ff; font-size: .83rem; }
+    .balance-value { margin-top: 7px; font-size: clamp(1.65rem, 3.5vw, 2.4rem); line-height: 1; letter-spacing: -.045em; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .currencies { display: flex; gap: 3px; padding: 3px; border: 1px solid #c8c0ff76; border-radius: 8px; background: #201954bb; }
+    .currencies[hidden] { display: none; }
+    .currencies button { padding: 4px 7px; color: #edeaff; background: transparent; border: 0; border-radius: 5px; font: .70rem var(--mono); cursor: pointer; }
+    .currencies button:hover { background: #5b4ab3; }
+    .currencies button[aria-pressed="true"] { color: #242046; background: #e3dcff; font-weight: 700; }
+    .transfer-heading { margin: 15px 0 7px; color: var(--muted); font-size: .76rem; }
+    .transfer {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #171f33;
+    }
+    .transfer-icon { display: grid; place-items: center; width: 34px; aspect-ratio: 1; border-radius: 8px; background: #30295c; color: #d3cbff; font-size: 1.05rem; }
+    .transfer-label { font-size: .85rem; font-weight: 700; }
+    .transfer-status { color: var(--green); font-size: .73rem; }
+    .transfer-amount { white-space: nowrap; font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    figcaption { padding: 0 16px 13px; color: var(--muted); font-size: .74rem; }
+    .stack { background: #101725; border-block: 1px solid var(--line); }
+    .stack .wrap { min-height: 62px; justify-content: flex-start; gap: 10px 24px; padding-block: 12px; }
+    .stack h2 { color: var(--muted); font: .73rem var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .stack ul { display: flex; flex-wrap: wrap; gap: 6px 21px; margin: 0; padding: 0; list-style: none; }
+    .stack li { font-size: .87rem; font-weight: 650; color: #e3e8fa; }
+    .section { margin-block: 52px; }
+    .section h2 { margin-bottom: 17px; font-size: clamp(1.65rem, 3.4vw, 2.4rem); line-height: 1.12; letter-spacing: -.045em; }
+    .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .feature { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+    .feature h3 { margin-bottom: 5px; color: #d6d3ff; font-size: .98rem; }
+    .feature p, .setup-note { color: var(--muted); font-size: .86rem; }
+    .section-link { display: inline-block; margin-top: 12px; color: var(--accent); text-underline-offset: 3px; font-size: .86rem; }
+    .terminal { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0b101f; }
+    .terminal-head { min-height: 42px; padding: 7px 13px; border-bottom: 1px solid var(--line); background: #1b2339; color: #d9deef; font-size: .78rem; font-weight: 650; }
+    .terminal button { padding: 3px 7px; border: 1px solid #566586; border-radius: 5px; color: var(--text); background: transparent; cursor: pointer; font-size: .72rem; }
+    .terminal button:hover { background: #323c5a; }
+    pre { margin: 0; padding: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d1cdff; font: .79rem/1.9 var(--mono); }
+    .setup-note { margin: 12px 0; }
+    .setup-note a { color: var(--accent); text-underline-offset: 3px; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+    footer .wrap { min-height: 64px; padding-block: 10px; }
+    footer a { text-underline-offset: 3px; }
+    .skip { position: fixed; top: 8px; left: 8px; z-index: 1; padding: 8px 12px; color: var(--bg); background: #ddd9ff; transform: translateY(-150%); }
+    .skip:focus { transform: none; }
+
+    @media (max-width: 800px) {
+      .hero .wrap { grid-template-columns: 1fr; padding-block: 45px 32px; }
+      .preview { width: min(100%, 520px); }
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section { margin-block: 40px; }
+    }
+    @media (max-width: 490px) {
+      .wrap { width: calc(100% - 32px); }
+      .header .wrap { min-height: 58px; }
+      nav { gap: 12px; }
+      nav a:first-child { display: none; }
+      .stack .wrap { align-items: start; flex-direction: column; gap: 8px; }
+      .stack ul { gap: 6px 14px; }
+    }
+    @media (max-width: 355px) {
+      .transfer { grid-template-columns: minmax(0, 1fr) auto; }
+      .transfer-icon { display: none; }
+      .features { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="header" id="top">
+    <div class="wrap spread">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">QW</span> QW Pay</a>
+      <nav aria-label="Навигация по странице">
+        <a href="#features">Возможности</a>
+        <a href="https://github.com/qqwozz/qw_pay/blob/main/docs/API.md">API</a>
+        <a href="#start">Запуск</a>
+        <a class="repo" href="https://github.com/qqwozz/qw_pay">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap">
+        <div>
+          <p class="overline">Платёжная платформа</p>
+          <h1 id="title">Переводы <span>между счетами</span></h1>
+          <p class="intro">QW Pay — микросервисная система на Go для внутренних переводов. Она ведёт счета в трёх валютах, проверяет операции через антифрод и хранит историю транзакций.</p>
+          <div class="actions">
+            <a class="button primary" href="#start">Запустить демо <span aria-hidden="true">↓</span></a>
+            <a class="button" href="https://github.com/qqwozz/qw_pay/blob/main/docs/API.md">Документация API <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <figure class="preview">
+          <div class="preview-panel">
+            <div class="preview-head spread">Обзор счёта <span>Пример данных</span></div>
+            <div class="preview-body">
+              <div class="balance">
+                <div class="spread">
+                  <span class="balance-label">Баланс</span>
+                  <div class="currencies" role="group" aria-label="Валюта примера" hidden>
+                    <button type="button" aria-pressed="true" data-currency="RUB">RUB</button>
+                    <button type="button" aria-pressed="false" data-currency="USD">USD</button>
+                    <button type="button" aria-pressed="false" data-currency="EUR">EUR</button>
+                  </div>
+                </div>
+                <p class="balance-value" id="balance" aria-live="polite">12 450,00 ₽</p>
+              </div>
+              <p class="transfer-heading">Последняя операция</p>
+              <div class="transfer">
+                <span class="transfer-icon" aria-hidden="true">↗</span>
+                <div><p class="transfer-label">Внутренний перевод</p><p class="transfer-status">Выполнен</p></div>
+                <p class="transfer-amount" id="amount" aria-live="polite">−1 250,00 ₽</p>
+              </div>
+            </div>
+            <figcaption>Демонстрационные суммы</figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="stack-title">
+      <div class="wrap spread">
+        <h2 id="stack-title">Стек проекта</h2>
+        <ul role="list"><li>Go / Gin</li><li>PostgreSQL</li><li>Redis</li><li>C++</li><li>Python</li><li>Docker</li></ul>
+      </div>
+    </section>
+
+    <section class="section wrap" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Возможности платформы</h2>
+      <div class="features">
+        <article class="feature"><h3>Счета</h3><p>Открытие счетов в RUB, USD и EUR, просмотр балансов и блокировка счетов.</p></article>
+        <article class="feature"><h3>Переводы</h3><p>Атомарное списание и зачисление, конвертация валют и идемпотентность запросов.</p></article>
+        <article class="feature"><h3>Доступ</h3><p>Подтверждение регистрации через OTP, вход с JWT и обновление токенов.</p></article>
+        <article class="feature"><h3>Антифрод</h3><p>Проверки на C++ и оценка риска на Python с обменом через Redis.</p></article>
+      </div>
+      <a class="section-link" href="https://github.com/qqwozz/qw_pay/blob/main/docs/ARCHITECTURE.md">Архитектура проекта ↗</a>
+    </section>
+
+    <section class="section wrap" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">Локальный запуск</h2>
+      <p class="setup-note">Понадобятся Go 1.23+ и Docker с Compose.</p>
+      <div class="terminal">
+        <div class="terminal-head spread"><span>Подготовка проекта</span><button type="button" data-copy="prepare" hidden>Копировать</button></div>
+        <pre><code id="prepare">git clone https://github.com/qqwozz/qw_pay.git
+cd qw_pay
+cp .env.example .env</code></pre>
+      </div>
+      <p class="setup-note">В файле <code>.env</code> задайте собственный <code>JWT_SECRET</code>, затем запустите базу данных, Redis и Go-сервер.</p>
+      <div class="terminal">
+        <div class="terminal-head spread"><span>Запуск сервера</span><button type="button" data-copy="run" hidden>Копировать</button></div>
+        <pre><code id="run">docker compose up -d --wait db redis
+go run ./cmd/server</code></pre>
+      </div>
+      <p class="setup-note">Когда сервер запустится, откройте <a href="http://localhost:8080/demo">localhost:8080/demo</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap spread"><p>QW Pay · <a href="https://github.com/qqwozz">qqwozz</a></p><a href="https://github.com/qqwozz/qw_pay/blob/main/LICENSE">Лицензия MIT</a></div>
+  </footer>
+
+  <script>
+    const examples = {
+      RUB: [12450, -1250],
+      USD: [380, -25],
+      EUR: [240, -18]
+    };
+    const controls = document.querySelector(".currencies");
+    const currencyButtons = controls.querySelectorAll("button");
+    const balance = document.querySelector("#balance");
+    const amount = document.querySelector("#amount");
+    controls.hidden = false;
+    currencyButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const currency = button.dataset.currency;
+        const [balanceExample, transferExample] = examples[currency];
+        const format = new Intl.NumberFormat("ru-RU", { style: "currency", currency });
+        balance.textContent = format.format(balanceExample);
+        amount.textContent = format.format(transferExample);
+        currencyButtons.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+      });
+    });
+
+    if (navigator.clipboard?.writeText) {
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.hidden = false;
+        let reset;
+        button.addEventListener("click", async () => {
+          window.clearTimeout(reset);
+          try {
+            const code = document.getElementById(button.dataset.copy);
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent = "Скопировано";
+          } catch {
+            button.textContent = "Выделите команды";
+          }
+          reset = window.setTimeout(() => { button.textContent = "Копировать"; }, 2000);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
